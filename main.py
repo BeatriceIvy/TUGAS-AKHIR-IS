@@ -7,6 +7,8 @@ from typing import Optional
 from datetime import datetime, timedelta, timezone
 from jose import JWTError, jwt
 from passlib.context import CryptContext
+from pydantic import BaseModel, Field
+
 
 
 
@@ -41,10 +43,11 @@ pwd_context = CryptContext(
 security = HTTPBearer()
 # MODEL DATA
 class Item(BaseModel):
-    name: Optional[str] = None
-    Umur: Optional[int] = None
-    description: Optional[str] = None
-    price: Optional[float] = None
+    nama_barang: str
+    kategori: str
+    stok: int = Field(ge=0)
+    harga: float = Field(ge=0)
+    deskripsi: Optional[str] = None
 # MODEL LOGIN
 class LoginRequest(BaseModel):
     username: str
@@ -242,17 +245,7 @@ async def create_item(
 async def read_item(
     item_id: int
 ):
-    if item_id not in items_db:
-        raise HTTPException(
-            status_code=404,
-            detail="Item nggak Ada"
-        )
-    return {
-        "item_id":
-            item_id,
-        "item":
-            items_db[item_id],
-    }
+    return [{"id": k, **v} for k, v in items_db.items()]
 # UPDATE - PUT
 # WAJIB JWT
 @app.put("/items/{item_id}")
