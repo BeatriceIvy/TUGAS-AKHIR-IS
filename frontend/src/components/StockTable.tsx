@@ -193,7 +193,6 @@ export default function StockTable({
       }
 
       if (!response || !response.ok) {
-        // Jika endpoint belum ada / belum tersedia, tetap tampilkan data kosong dengan stok 0
         setItems([]);
         setLastUpdated(
           new Date().toLocaleTimeString("id-ID", {
@@ -291,10 +290,11 @@ export default function StockTable({
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             Daftar Stok Barang
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Sumber API: <code className="text-xs">{apiUrl}/items</code>
-            {lastUpdated ? ` • Diperbarui pukul ${lastUpdated}` : ""}
-          </p>
+          {lastUpdated && (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Diperbarui pukul {lastUpdated}
+            </p>
+          )}
         </div>
 
         <button
