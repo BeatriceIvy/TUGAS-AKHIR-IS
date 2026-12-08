@@ -1,21 +1,46 @@
 
 "use client";
 
+import { useSyncExternalStore } from "react";
+import Link from "next/link";
+
 type NavbarProps = {
   username?: string;
   role?: string;
   onSearch?: (value: string) => void;
 };
 
+function subscribeToStorage(callback: () => void) {
+  window.addEventListener("storage", callback);
+
+  return () => {
+    window.removeEventListener("storage", callback);
+  };
+}
+
 export default function Navbar({
   username = "Pengguna",
   role = "Pengguna sistem",
   onSearch,
 }: NavbarProps) {
-  const initial = username.trim().charAt(0).toUpperCase() || "P";
+  const displayUsername = useSyncExternalStore(
+    subscribeToStorage,
+    () => localStorage.getItem("stockarchive_username") ?? username,
+    () => username
+  );
+
+  const displayRole = useSyncExternalStore(
+    subscribeToStorage,
+    () => localStorage.getItem("stockarchive_role") ?? role,
+    () => role
+  );
+
+  const initial =
+    displayUsername.trim().charAt(0).toUpperCase() || "P";
 
   return (
     <header className="flex flex-col gap-4 border-b border-slate-200 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between md:px-8">
+      {/* IDENTITAS APLIKASI */}
       <div>
         <p className="text-[10px] font-bold tracking-[2px] text-indigo-600">
           STOCKARCHIVE
@@ -29,6 +54,7 @@ export default function Navbar({
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
+        {/* SEARCH */}
         <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
           <svg
             viewBox="0 0 24 24"
@@ -53,20 +79,26 @@ export default function Navbar({
           />
         </div>
 
-        <div className="flex items-center gap-3 border-l border-slate-200 pl-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-sm font-bold text-indigo-700">
+        {/* PROFIL PENGGUNA */}
+        <Link
+          href="/profile"
+          title="Lihat profil pengguna"
+          className="group flex items-center gap-3 rounded-xl border-l border-slate-200 py-1 pl-3 transition hover:bg-indigo-50"
+        >
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-sm font-bold text-indigo-700 transition group-hover:bg-indigo-100">
             {initial}
           </div>
 
           <div className="hidden sm:block">
-            <p className="text-xs font-bold text-slate-800">
-              {username}
+            <p className="text-xs font-bold text-slate-800 transition group-hover:text-indigo-700">
+              {displayUsername}
             </p>
+
             <p className="mt-0.5 text-[10px] text-slate-500">
-              {role}
+              {displayRole}
             </p>
           </div>
-        </div>
+        </Link>
       </div>
     </header>
   );
