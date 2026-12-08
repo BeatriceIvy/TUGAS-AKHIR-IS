@@ -1,12 +1,17 @@
 
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
 type SidebarProps = {
   activeItem?: string;
-  onNavigate?: (item: string) => void;
   username?: string;
   role?: string;
 };
+
+
 
 function ArchiveLogo() {
   return (
@@ -17,23 +22,35 @@ function ArchiveLogo() {
       strokeWidth="1.6"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="h-6 w-6"
+      className="h-7 w-7"
       aria-hidden="true"
     >
-      <path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z" />
-      <path d="M4 12l8 4.5 8-4.5" />
-      <path d="M4 16.5 12 21l8-4.5" />
-      <path d="M12 12v9" />
+      {/* Kotak penyimpanan */}
+      <path d="M3.5 8 12 3.5 20.5 8 12 12.5 3.5 8Z" />
+      <path d="M3.5 12 12 16.5 20.5 12" />
+      <path d="M3.5 16 12 20.5 20.5 16" />
+
+      {/* Tangkai gandum */}
+      <path d="M12 5.5v5" />
+      <path d="M12 7.5 9.5 6" />
+      <path d="M12 9 14.5 7.5" />
+      <path d="M12 6 13.5 4.5" />
     </svg>
   );
 }
 
 function DashboardIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="1.7"
-      strokeLinecap="round" strokeLinejoin="round"
-      className="h-5 w-5" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5"
+      aria-hidden="true"
+    >
       <rect x="3" y="3" width="7" height="7" rx="1.5" />
       <rect x="14" y="3" width="7" height="7" rx="1.5" />
       <rect x="3" y="14" width="7" height="7" rx="1.5" />
@@ -44,10 +61,16 @@ function DashboardIcon() {
 
 function StockIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="1.7"
-      strokeLinecap="round" strokeLinejoin="round"
-      className="h-5 w-5" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5"
+      aria-hidden="true"
+    >
       <path d="m12 3 9 5-9 5-9-5 9-5Z" />
       <path d="m3 12 9 5 9-5" />
       <path d="m3 16 9 5 9-5" />
@@ -55,17 +78,56 @@ function StockIcon() {
   );
 }
 
+function LogoutIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5"
+      aria-hidden="true"
+    >
+      <path d="M10 17l5-5-5-5" />
+      <path d="M15 12H3" />
+      <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+    </svg>
+  );
+}
+
 export default function Sidebar({
   activeItem = "Ringkasan",
-  onNavigate,
   username = "Pengguna",
   role = "Akun pengguna",
 }: SidebarProps) {
+  const router = useRouter();
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+
+  const handleLogout = () => {
+    localStorage.removeItem("stockarchive_token");
+    localStorage.removeItem("stockarchive_username");
+    localStorage.removeItem("stockarchive_role");
+
+    router.push("/login");
+  };
+
   const initial = username.trim().charAt(0).toUpperCase() || "P";
 
   const menuItems = [
-    { label: "Ringkasan", title: "Dashboard", icon: <DashboardIcon /> },
-    { label: "Data Stok", title: "Data Stok", icon: <StockIcon /> },
+    {
+      label: "Ringkasan",
+      title: "Dashboard",
+      href: "/",
+      icon: <DashboardIcon />,
+    },
+    {
+      label: "Data Stok",
+      title: "Data Stok",
+      href: "/data-stok",
+      icon: <StockIcon />,
+    },
   ];
 
   return (
@@ -100,10 +162,9 @@ export default function Sidebar({
             const isActive = activeItem === item.label;
 
             return (
-              <button
+              <Link
                 key={item.label}
-                type="button"
-                onClick={() => onNavigate?.(item.label)}
+                href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={`group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-all duration-200 ${
                   isActive
@@ -128,42 +189,94 @@ export default function Sidebar({
                 {isActive && (
                   <span className="h-1.5 w-1.5 rounded-full bg-white" />
                 )}
-              </button>
+              </Link>
             );
           })}
         </div>
-      </nav>
+                </nav>
+{/* Profil pengguna */}
+<div className="relative mt-8 border-t border-slate-200 pt-5 md:mt-auto">
+  <p className="mb-4 px-1 text-[10px] font-extrabold tracking-[1.8px] text-slate-400">
+    AKUN
+  </p>
 
-      {/* Profil pengguna */}
-      <div className="relative mt-8 border-t border-slate-200 pt-5 md:mt-auto">
-        <p className="mb-4 px-1 text-[10px] font-extrabold tracking-[1.8px] text-slate-400">
-          AKUN
-        </p>
+  <Link
+    href="/profile"
+    className="group flex items-center gap-3 rounded-xl p-2 transition hover:bg-indigo-50"
+    title="Lihat profil pengguna"
+  >
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
+      {initial}
+    </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
-            {initial}
+    <div className="min-w-0 flex-1">
+      <p className="truncate text-xs font-bold text-slate-800 group-hover:text-indigo-700">
+        {username}
+      </p>
+      <p className="mt-1 truncate text-[10px] text-slate-500">
+        {role}
+      </p>
+    </div>
+  </Link>
+
+  {/* Tombol Logout */}
+  <button
+    type="button"
+    onClick={() => setShowLogoutModal(true)}
+    className="mt-5 flex w-full items-center gap-3 rounded-xl border border-rose-100 bg-rose-50 px-3 py-3 text-sm font-semibold text-rose-600 transition-all duration-200 hover:bg-rose-100 hover:text-rose-700"
+  >
+    <LogoutIcon />
+    <span>Logout</span>
+  </button>
+
+  {/* Footer */}
+  <p className="mt-5 text-[9px] font-semibold tracking-[1.5px] text-slate-300">
+    STOCKARCHIVE · 2026
+  </p>
+</div>
+          {/* Modal Konfirmasi Logout */}
+      {showLogoutModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 px-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+
+            <div className="flex justify-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+                <LogoutIcon />
+              </div>
+            </div>
+
+            <div className="mt-4 text-center">
+              <h2 className="text-lg font-bold text-slate-800">
+                Konfirmasi Logout
+              </h2>
+
+              <p className="mt-2 text-sm leading-relaxed text-slate-500">
+                Apakah Anda yakin ingin keluar dari akun StockArchive?
+              </p>
+            </div>
+
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShowLogoutModal(false)}
+                className="flex-1 rounded-lg bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-200"
+              >
+                Batal
+              </button>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex-1 rounded-lg bg-rose-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-700"
+              >
+                Ya, Logout
+              </button>
+            </div>
+
           </div>
-
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-bold text-slate-800">
-              {username}
-            </p>
-            <p className="mt-1 truncate text-[10px] text-slate-500">
-              {role}
-            </p>
-          </div>
-
-          <span
-            className="h-2 w-2 shrink-0 rounded-full bg-slate-300"
-            title="Status akun belum diverifikasi"
-          />
         </div>
+      )}
 
-        <p className="mt-5 text-[9px] font-semibold tracking-[1.5px] text-slate-300">
-          STOCKARCHIVE · 2026
-        </p>
-      </div>
     </aside>
   );
 }
